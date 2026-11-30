@@ -66,6 +66,12 @@ import {
   TRAINING_PLANS_ENDPOINT,
   ADAPTIVE_TRAINING_PLAN_ENDPOINT,
   SCHEDULED_WORKOUT_ENDPOINT,
+  CALENDAR_YEAR_ENDPOINT,
+  HEART_RATE_ZONES_ENDPOINT,
+  RUNNING_TOLERANCE_ENDPOINT,
+  TRAINING_LOAD_BALANCE_ENDPOINT,
+  RUNNING_ECONOMY_ENDPOINT,
+  STAMINA_CURVE_ENDPOINT,
   MENSTRUAL_CALENDAR_ENDPOINT,
   MENSTRUAL_DAYVIEW_ENDPOINT,
   PREGNANCY_SNAPSHOT_ENDPOINT,
@@ -684,9 +690,20 @@ export class GarminClient {
     elapsedDurationInSecs: number;
     distanceInMeters?: number;
   }): Promise<unknown> {
-    return this.request(`${ACTIVITY_ENDPOINT}/manual`, {
+    return this.request(ACTIVITY_ENDPOINT, {
       method: 'POST',
-      body: payload,
+      body: {
+        activityTypeDTO: { typeKey: payload.activityTypeKey },
+        accessControlRuleDTO: { typeId: 2, typeKey: 'private' },
+        timeZoneUnitDTO: { unitKey: 'UTC' },
+        activityName: payload.activityName,
+        metadataDTO: { autoCalcCalories: true },
+        summaryDTO: {
+          startTimeLocal: payload.startTimeInGMT,
+          distance: payload.distanceInMeters ?? 0,
+          duration: payload.elapsedDurationInSecs,
+        },
+      },
     });
   }
 
@@ -754,5 +771,84 @@ export class GarminClient {
       `${GEAR_UNLINK_ENDPOINT}/${gearUuid}/activity/${activityId}`,
       { method: 'PUT' },
     );
+  }
+
+  async createWorkout(workout: Record<string, unknown>): Promise<unknown> {
+    const { workoutId: _ignored, ...body } = workout;
+    return this.request(WORKOUT_ENDPOINT, { method: 'POST', body });
+  }
+
+  async updateWorkout(workoutId: number, workout: Record<string, unknown>): Promise<unknown> {
+    return this.request(`${WORKOUT_ENDPOINT}/${workoutId}`, {
+      method: 'PUT',
+      body: { ...workout, workoutId },
+    });
+  }
+
+  async deleteWorkout(workoutId: number): Promise<unknown> {
+    return this.request(`${WORKOUT_ENDPOINT}/${workoutId}`, { method: 'DELETE' });
+  }
+
+  async scheduleWorkout(workoutId: number, date: string): Promise<unknown> {
+    return this.request(`${SCHEDULED_WORKOUT_ENDPOINT}/${workoutId}`, {
+      method: 'POST',
+      body: { date },
+    });
+  }
+
+  async unscheduleWorkout(scheduleId: number): Promise<unknown> {
+    return this.request(`${SCHEDULED_WORKOUT_ENDPOINT}/${scheduleId}`, { method: 'DELETE' });
+  }
+
+  async getCalendarMonth(year: number, month: number): Promise<unknown> {
+    return this.request(`${CALENDAR_YEAR_ENDPOINT}/${year}/month/${month - 1}`);
+  }
+
+  async rescheduleWorkout(scheduleId: number, date: string): Promise<unknown> {
+    const current = (await this.request<Record<string, unknown> | null>(
+      `${SCHEDULED_WORKOUT_ENDPOINT}/${scheduleId}`,
+    )) ?? {};
+    const workout = current.workout as { workoutId?: number } | undefined;
+    return this.request(`${SCHEDULED_WORKOUT_ENDPOINT}/${scheduleId}`, {
+      method: 'PUT',
+      body: {
+        ...current,
+        calendarDate: date,
+        workout: workout ? { workoutId: workout.workoutId } : null,
+      },
+    });
+  }
+
+  async setActivityExerciseSets(activityId: number, payload: Record<string, unknown>): Promise<unknown> {
+    return this.request(`${ACTIVITY_ENDPOINT}/${activityId}/${ACTIVITY_EXERCISE_SETS_SUBPATH}`, {
+      method: 'PUT',
+      body: payload,
+    });
+  }
+
+  async getHeartRateZones(): Promise<unknown> {
+    return this.request(`${HEART_RATE_ZONES_ENDPOINT}/v2?generateDefaults=false`);
+  }
+
+  async updateHeartRateZones(zones: Record<string, unknown>[]): Promise<unknown> {
+    return this.request(`${HEART_RATE_ZONES_ENDPOINT}/`, { method: 'PUT', body: zones });
+  }
+
+  async getRunningTolerance(startDate: string, endDate: string, aggregation = 'weekly'): Promise<unknown> {
+    const params = new URLSearchParams({ startDate, endDate, aggregation });
+    return this.request(`${RUNNING_TOLERANCE_ENDPOINT}?${params}`);
+  }
+
+  async getTrainingLoadBalance(date?: string): Promise<unknown> {
+    return this.request(`${TRAINING_LOAD_BALANCE_ENDPOINT}/${date ?? todayString()}`);
+  }
+
+  async getRunningEconomy(date?: string): Promise<unknown> {
+    return this.request(`${RUNNING_ECONOMY_ENDPOINT}/latest/${date ?? todayString()}`);
+  }
+
+  async getStaminaCurve(date?: string, sportType = 'running'): Promise<unknown> {
+    const params = new URLSearchParams({ calendarDate: date ?? todayString(), sportType });
+    return this.request(`${STAMINA_CURVE_ENDPOINT}?${params}`);
   }
 }
