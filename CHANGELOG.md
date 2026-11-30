@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Workout writing: `create_workout`, `update_workout`, `delete_workout`, `schedule_workout` and `unschedule_workout`, so a client can build structured running, cycling and strength workouts and put them on the watch's calendar.
+- `get_calendar_month` lists a month's activities and scheduled workouts with the ids `unschedule_workout` needs.
+
 ## 1.2.0
 
 Changes since the published npm release 1.1.1 (2026-02-15).

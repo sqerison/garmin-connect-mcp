@@ -177,6 +177,16 @@ The server communicates over stdio using the [Model Context Protocol](https://mo
 | `get_workouts` | Saved workouts |
 | `get_workout` | Specific workout by ID |
 
+### Workouts & Calendar (6 tools)
+| Tool | Description |
+|------|-------------|
+| `create_workout` | Create a structured workout (running, cycling, strength) |
+| `update_workout` | Replace a workout with an edited definition |
+| `delete_workout` | Delete a workout from the library |
+| `schedule_workout` | Put a workout on a calendar date so it syncs to the watch |
+| `unschedule_workout` | Remove a scheduled workout from the calendar |
+| `get_calendar_month` | Activities and scheduled workouts for a month, with their ids |
+
 ## Authentication
 
 Uses Garmin Connect credentials (email/password) via environment variables. OAuth tokens are cached in `~/.garmin-mcp/` to avoid re-authentication on each request.

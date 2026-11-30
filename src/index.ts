@@ -16,6 +16,7 @@ import {
   registerWellnessTools,
   registerChallengeTools,
   registerWriteTools,
+  registerWorkoutTools,
 } from './tools';
 
 async function startServer(): Promise<void> {
@@ -51,6 +52,7 @@ async function startServer(): Promise<void> {
   registerWellnessTools(server, client);
   registerChallengeTools(server, client);
   registerWriteTools(server, client);
+  registerWorkoutTools(server, client);
 
   const transport = new StdioServerTransport();
   await server.connect(transport);

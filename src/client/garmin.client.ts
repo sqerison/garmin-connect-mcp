@@ -66,6 +66,7 @@ import {
   TRAINING_PLANS_ENDPOINT,
   ADAPTIVE_TRAINING_PLAN_ENDPOINT,
   SCHEDULED_WORKOUT_ENDPOINT,
+  CALENDAR_YEAR_ENDPOINT,
   MENSTRUAL_CALENDAR_ENDPOINT,
   MENSTRUAL_DAYVIEW_ENDPOINT,
   PREGNANCY_SNAPSHOT_ENDPOINT,
@@ -754,5 +755,36 @@ export class GarminClient {
       `${GEAR_UNLINK_ENDPOINT}/${gearUuid}/activity/${activityId}`,
       { method: 'PUT' },
     );
+  }
+
+  async createWorkout(workout: Record<string, unknown>): Promise<unknown> {
+    const { workoutId: _ignored, ...body } = workout;
+    return this.request(WORKOUT_ENDPOINT, { method: 'POST', body });
+  }
+
+  async updateWorkout(workoutId: number, workout: Record<string, unknown>): Promise<unknown> {
+    return this.request(`${WORKOUT_ENDPOINT}/${workoutId}`, {
+      method: 'PUT',
+      body: { ...workout, workoutId },
+    });
+  }
+
+  async deleteWorkout(workoutId: number): Promise<unknown> {
+    return this.request(`${WORKOUT_ENDPOINT}/${workoutId}`, { method: 'DELETE' });
+  }
+
+  async scheduleWorkout(workoutId: number, date: string): Promise<unknown> {
+    return this.request(`${SCHEDULED_WORKOUT_ENDPOINT}/${workoutId}`, {
+      method: 'POST',
+      body: { date },
+    });
+  }
+
+  async unscheduleWorkout(scheduleId: number): Promise<unknown> {
+    return this.request(`${SCHEDULED_WORKOUT_ENDPOINT}/${scheduleId}`, { method: 'DELETE' });
+  }
+
+  async getCalendarMonth(year: number, month: number): Promise<unknown> {
+    return this.request(`${CALENDAR_YEAR_ENDPOINT}/${year}/month/${month - 1}`);
   }
 }
