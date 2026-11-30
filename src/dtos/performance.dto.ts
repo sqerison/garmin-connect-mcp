@@ -74,3 +74,41 @@ export type GetScheduledWorkoutDto = {
 export const getScheduledWorkoutSchema = z.object({
   workoutId: z.string().describe('The scheduled workout ID'),
 });
+
+export type UpdateHeartRateZonesDto = {
+  zones: Record<string, unknown>[];
+};
+
+export const updateHeartRateZonesSchema = z.object({
+  zones: z
+    .array(z.record(z.string(), z.unknown()))
+    .min(1)
+    .describe(
+      'Per-sport zone objects as returned by get_heart_rate_zones, edited. Fields: sport (DEFAULT, RUNNING, ' +
+        'CYCLING...), trainingMethod (HR_MAX, HR_RESERVE, LACTATE_THRESHOLD), maxHeartRateUsed, ' +
+        'restingHeartRateUsed, lactateThresholdHeartRateUsed, zone1Floor..zone5Floor in bpm. ' +
+        'Send only the sports you change',
+    ),
+});
+
+export type GetRunningToleranceDto = {
+  startDate: string;
+  endDate: string;
+  aggregation?: string;
+};
+
+export const getRunningToleranceSchema = z.object({
+  startDate: dateString.describe('Start date in YYYY-MM-DD format'),
+  endDate: dateString.describe('End date in YYYY-MM-DD format'),
+  aggregation: z.enum(['daily', 'weekly']).optional().describe('daily or weekly (default weekly)'),
+});
+
+export type GetStaminaCurveDto = {
+  date?: string;
+  sportType?: string;
+};
+
+export const getStaminaCurveSchema = z.object({
+  date: dateString.optional().describe('Date in YYYY-MM-DD format. Defaults to today if not provided'),
+  sportType: z.enum(['running', 'cycling']).optional().describe('running or cycling (default running)'),
+});

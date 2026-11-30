@@ -7,6 +7,7 @@ import {
   scheduleWorkoutSchema,
   unscheduleWorkoutSchema,
   getCalendarMonthSchema,
+  rescheduleWorkoutSchema,
 } from '../dtos';
 
 export function registerWorkoutTools(server: McpServer, client: GarminClient): void {
@@ -95,6 +96,21 @@ export function registerWorkoutTools(server: McpServer, client: GarminClient): v
       const data = await client.getCalendarMonth(year, month);
       return {
         content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'reschedule_workout',
+    {
+      description:
+        'Move a scheduled workout to another date. Keeps the same workout; use the calendar item id from get_calendar_month',
+      inputSchema: rescheduleWorkoutSchema.shape,
+    },
+    async ({ scheduleId, date }) => {
+      const data = await client.rescheduleWorkout(scheduleId, date);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data || 'Workout rescheduled', null, 2) }],
       };
     },
   );

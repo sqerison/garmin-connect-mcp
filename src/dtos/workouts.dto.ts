@@ -72,3 +72,16 @@ export const getCalendarMonthSchema = z.object({
   year: z.number().int().min(2000).max(2100).describe('Year, e.g. 2026'),
   month: z.number().int().min(1).max(12).describe('Month 1-12'),
 });
+
+export type RescheduleWorkoutDto = {
+  scheduleId: number;
+  date: string;
+};
+
+export const rescheduleWorkoutSchema = z.object({
+  scheduleId: z
+    .number()
+    .positive()
+    .describe('The calendar item ID of the scheduled workout (the id field from get_calendar_month)'),
+  date: dateString.describe('New date in YYYY-MM-DD format'),
+});

@@ -8,6 +8,7 @@ import {
   setHydrationSchema,
   setBloodPressureSchema,
   gearActivitySchema,
+  setActivityExerciseSetsSchema,
 } from '../dtos';
 
 export function registerWriteTools(server: McpServer, client: GarminClient): void {
@@ -126,6 +127,21 @@ export function registerWriteTools(server: McpServer, client: GarminClient): voi
       const data = await client.removeGearFromActivity(gearUuid, activityId);
       return {
         content: [{ type: 'text' as const, text: JSON.stringify(data ?? 'Gear unlinked', null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'set_activity_exercise_sets',
+    {
+      description:
+        'Replace the exercise sets of a strength activity (fix reps, weights, exercise names after the workout). Read them with get_activity_exercise_sets, edit, and send the whole object back; all existing sets are overwritten',
+      inputSchema: setActivityExerciseSetsSchema.shape,
+    },
+    async ({ activityId, exerciseSets }) => {
+      const data = await client.setActivityExerciseSets(activityId, exerciseSets);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data || 'Exercise sets updated', null, 2) }],
       };
     },
   );

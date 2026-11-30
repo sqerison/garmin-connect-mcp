@@ -91,3 +91,20 @@ export const gearActivitySchema = z.object({
   gearUuid: z.string().uuid().describe('The UUID of the gear item'),
   activityId: z.number().positive().describe('The Garmin activity ID'),
 });
+
+export type SetActivityExerciseSetsDto = {
+  activityId: number;
+  exerciseSets: Record<string, unknown>;
+};
+
+export const setActivityExerciseSetsSchema = z.object({
+  activityId: z.number().positive().describe('The Garmin strength activity ID'),
+  exerciseSets: z
+    .record(z.string(), z.unknown())
+    .describe(
+      'Full exercise sets object as returned by get_activity_exercise_sets, edited. Replaces all sets. ' +
+        'Each set has setType (ACTIVE or REST), duration in seconds, repetitionCount, weight in grams ' +
+        '(60 kg = 60000), startTime, and exercises [{category, name}] where category/name come from the ' +
+        'Garmin exercise catalog; an unknown name returns 400, name null is accepted under a valid category',
+    ),
+});

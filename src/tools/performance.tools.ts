@@ -5,6 +5,9 @@ import {
   getRacePredictionsSchema,
   getLactateThresholdSchema,
   getScoreSchema,
+  updateHeartRateZonesSchema,
+  getRunningToleranceSchema,
+  getStaminaCurveSchema,
 } from '../dtos';
 
 export function registerPerformanceTools(server: McpServer, client: GarminClient): void {
@@ -162,6 +165,95 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
     },
     async () => {
       const data = await client.getCyclingFTP();
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_heart_rate_zones',
+    {
+      description:
+        'Get the heart rate zones configured per sport (DEFAULT, RUNNING, CYCLING...): training method, max/resting/lactate threshold HR used, and zone floors in bpm',
+    },
+    async () => {
+      const data = await client.getHeartRateZones();
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'update_heart_rate_zones',
+    {
+      description:
+        'Write heart rate zones for one or more sports, e.g. lab thresholds. Read get_heart_rate_zones first, edit the sport objects and send only the changed ones. Syncs to the watch',
+      inputSchema: updateHeartRateZonesSchema.shape,
+    },
+    async ({ zones }) => {
+      const data = await client.updateHeartRateZones(zones);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data || 'Heart rate zones updated', null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_running_tolerance',
+    {
+      description:
+        'Get Garmin running tolerance: the running load the body is estimated to tolerate versus the load actually run, per day or week. Use it to spot running volume spikes. Only newer watches (e.g. Forerunner 570/970) compute it; others return an empty list',
+      inputSchema: getRunningToleranceSchema.shape,
+    },
+    async ({ startDate, endDate, aggregation }) => {
+      const data = await client.getRunningTolerance(startDate, endDate, aggregation);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_training_load_balance',
+    {
+      description:
+        'Get the 4-week training load balance (load focus): low aerobic, high aerobic and anaerobic load against their target ranges, ending on the date',
+      inputSchema: dateParamSchema.shape,
+    },
+    async ({ date }) => {
+      const data = await client.getTrainingLoadBalance(date);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_running_economy',
+    {
+      description:
+        'Get the latest Running Economy score as of a date. Needs a compatible HR strap (HRM-Pro, HRM 600); only newer watches (e.g. Forerunner 570/970) compute it; empty otherwise',
+      inputSchema: dateParamSchema.shape,
+    },
+    async ({ date }) => {
+      const data = await client.getRunningEconomy(date);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_stamina_curve',
+    {
+      description:
+        'Get the latest stamina curve for running or cycling: how long each intensity can be held. Empty on watches that do not compute it',
+      inputSchema: getStaminaCurveSchema.shape,
+    },
+    async ({ date, sportType }) => {
+      const data = await client.getStaminaCurve(date, sportType);
       return {
         content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
       };

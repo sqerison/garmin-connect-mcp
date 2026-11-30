@@ -20,6 +20,7 @@ function setup() {
     scheduleWorkout: record('scheduleWorkout', { workoutScheduleId: 7 }),
     unscheduleWorkout: record('unscheduleWorkout', undefined),
     getCalendarMonth: record('getCalendarMonth', { calendarItems: [] }),
+    rescheduleWorkout: record('rescheduleWorkout', undefined),
   } as unknown as GarminClient;
   const handlers = new Map<string, ToolHandler>();
   const server = {
@@ -38,6 +39,7 @@ describe('workout tools', () => {
       'create_workout',
       'delete_workout',
       'get_calendar_month',
+      'reschedule_workout',
       'schedule_workout',
       'unschedule_workout',
       'update_workout',
@@ -64,5 +66,12 @@ describe('workout tools', () => {
     const unscheduled = await handlers.get('unschedule_workout')!({ scheduleId: 7 });
     expect(deleted.content[0].text).toBe(JSON.stringify('Workout deleted', null, 2));
     expect(unscheduled.content[0].text).toBe(JSON.stringify('Workout unscheduled', null, 2));
+  });
+
+  it('moves a scheduled workout to a new date', async () => {
+    const { calls, handlers } = setup();
+    const result = await handlers.get('reschedule_workout')!({ scheduleId: 7, date: '2026-12-03' });
+    expect(calls).toEqual([{ method: 'rescheduleWorkout', args: [7, '2026-12-03'] }]);
+    expect(result.content[0].text).toBe(JSON.stringify('Workout rescheduled', null, 2));
   });
 });

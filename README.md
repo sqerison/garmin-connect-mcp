@@ -177,7 +177,7 @@ The server communicates over stdio using the [Model Context Protocol](https://mo
 | `get_workouts` | Saved workouts |
 | `get_workout` | Specific workout by ID |
 
-### Workouts & Calendar (6 tools)
+### Workouts & Calendar (7 tools)
 | Tool | Description |
 |------|-------------|
 | `create_workout` | Create a structured workout (running, cycling, strength) |
@@ -186,6 +186,18 @@ The server communicates over stdio using the [Model Context Protocol](https://mo
 | `schedule_workout` | Put a workout on a calendar date so it syncs to the watch |
 | `unschedule_workout` | Remove a scheduled workout from the calendar |
 | `get_calendar_month` | Activities and scheduled workouts for a month, with their ids |
+| `reschedule_workout` | Move a scheduled workout to another date |
+
+### Coaching (7 tools)
+| Tool | Description |
+|------|-------------|
+| `set_activity_exercise_sets` | Replace the sets, reps and weights of a strength activity |
+| `get_heart_rate_zones` | Heart rate zones per sport |
+| `update_heart_rate_zones` | Write heart rate zones, e.g. from a lab test |
+| `get_running_tolerance` | Tolerated versus actual running load (newer watches only) |
+| `get_training_load_balance` | 4-week load focus: low aerobic, high aerobic, anaerobic |
+| `get_running_economy` | Running Economy score (newer watches with a compatible strap) |
+| `get_stamina_curve` | Stamina curve for running or cycling (newer watches only) |
 
 ## Authentication
 

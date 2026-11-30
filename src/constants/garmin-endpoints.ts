@@ -81,6 +81,11 @@ export const TRAINING_PLANS_ENDPOINT = '/trainingplan-service/trainingplan';
 export const ADAPTIVE_TRAINING_PLAN_ENDPOINT = '/trainingplan-service/trainingplan/adaptive';
 export const SCHEDULED_WORKOUT_ENDPOINT = '/workout-service/schedule';
 export const CALENDAR_YEAR_ENDPOINT = '/calendar-service/year';
+export const HEART_RATE_ZONES_ENDPOINT = '/biometric-service/heartRateZones';
+export const RUNNING_TOLERANCE_ENDPOINT = '/metrics-service/metrics/runningtolerance/stats';
+export const TRAINING_LOAD_BALANCE_ENDPOINT = '/metrics-service/metrics/trainingloadbalance/latest';
+export const RUNNING_ECONOMY_ENDPOINT = '/metrics-service/metrics/runningeconomy';
+export const STAMINA_CURVE_ENDPOINT = '/metrics-service/metrics/stamina-curve/latest';
 
 export const MENSTRUAL_CALENDAR_ENDPOINT = '/periodichealth-service/menstrualcycle/calendar';
 export const MENSTRUAL_DAYVIEW_ENDPOINT = '/periodichealth-service/menstrualcycle/dayview';

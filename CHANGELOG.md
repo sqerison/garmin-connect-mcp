@@ -6,6 +6,14 @@
 
 - Workout writing: `create_workout`, `update_workout`, `delete_workout`, `schedule_workout` and `unschedule_workout`, so a client can build structured running, cycling and strength workouts and put them on the watch's calendar.
 - `get_calendar_month` lists a month's activities and scheduled workouts with the ids `unschedule_workout` needs.
+- `reschedule_workout` moves a scheduled workout to another date.
+- `set_activity_exercise_sets` rewrites the sets, reps and weights of a strength activity.
+- `get_heart_rate_zones` and `update_heart_rate_zones` read and write per-sport heart rate zones.
+- `get_running_tolerance`, `get_training_load_balance`, `get_running_economy` and `get_stamina_curve`. Running tolerance, running economy and the stamina curve come back empty on watches that do not compute them (e.g. fenix 7).
+
+### Fixed
+
+- `create_manual_activity` returned 405: it posted to `/activity-service/activity/manual`. It now posts the `activityTypeDTO`/`summaryDTO` payload to `/activity-service/activity`; the start time is sent as UTC.
 
 ## 1.2.0
 
