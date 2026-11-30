@@ -11,6 +11,14 @@
 - `get_heart_rate_zones` and `update_heart_rate_zones` read and write per-sport heart rate zones.
 - `get_running_tolerance`, `get_training_load_balance`, `get_running_economy` and `get_stamina_curve`. Running tolerance, running economy and the stamina curve come back empty on watches that do not compute them (e.g. fenix 7).
 
+- `push_workout_to_device` and `send_scheduled_workouts_to_devices`. The push defaults to the primary training device (the last-used device can be a placeholder with id 0).
+- Race and goal events: `get_calendar_events`, `get_primary_event`, `create_calendar_event`, `update_calendar_event`, `delete_calendar_event`. Garmin rejects events more than a year ahead.
+- `get_heat_altitude_acclimation`, `get_fastest_splits`, `get_personal_record_candidates`, `get_one_rep_max`, `get_strength_benchmarks`, `get_jetlag_status`.
+- `set_activity_description` and `set_activity_type`.
+- Gear: `get_gear_details`, `create_gear`, `update_gear`, `set_gear_status`, `delete_gear` (gear-service v2). Empty notes are sent as null because Garmin rejects an empty string.
+- Courses: `get_courses`, `get_course`, `convert_activity_to_course`, `create_course`, `import_course` (GPX/TCX text, saved as a private course), `delete_course`.
+- Requests with a `FormData` body keep the multipart content type.
+
 ### Fixed
 
 - `create_manual_activity` returned 405: it posted to `/activity-service/activity/manual`. It now posts the `activityTypeDTO`/`summaryDTO` payload to `/activity-service/activity`; the start time is sent as UTC.

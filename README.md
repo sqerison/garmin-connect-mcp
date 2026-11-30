@@ -2,7 +2,7 @@
 
 MCP server for Garmin Connect. Access your fitness, health, and training data from Claude Code, Claude Desktop, Cursor, Windsurf, or any MCP client.
 
-**61 tools** across 7 categories: activities, daily health, trends, sleep, body composition, performance/training, and profile/devices.
+**137 tools**: activities, daily health, trends, sleep, body composition, performance/training, profile/devices, workouts and calendar, coaching, gear and courses.
 
 API endpoints and authentication flow based on [`python-garminconnect`](https://github.com/cyberjunky/python-garminconnect) by [cyberjunky](https://github.com/cyberjunky).
 
@@ -177,7 +177,7 @@ The server communicates over stdio using the [Model Context Protocol](https://mo
 | `get_workouts` | Saved workouts |
 | `get_workout` | Specific workout by ID |
 
-### Workouts & Calendar (7 tools)
+### Workouts & Calendar (14 tools)
 | Tool | Description |
 |------|-------------|
 | `create_workout` | Create a structured workout (running, cycling, strength) |
@@ -187,8 +187,15 @@ The server communicates over stdio using the [Model Context Protocol](https://mo
 | `unschedule_workout` | Remove a scheduled workout from the calendar |
 | `get_calendar_month` | Activities and scheduled workouts for a month, with their ids |
 | `reschedule_workout` | Move a scheduled workout to another date |
+| `push_workout_to_device` | Send a workout to the watch (primary training device by default) |
+| `send_scheduled_workouts_to_devices` | Send all scheduled workouts to the devices now |
+| `get_calendar_events` | Race and goal events between two dates |
+| `get_primary_event` | The primary (focus) race, or null |
+| `create_calendar_event` | Add a race or goal event; can make it the primary race |
+| `update_calendar_event` | Replace a race or goal event |
+| `delete_calendar_event` | Delete a race or goal event |
 
-### Coaching (7 tools)
+### Coaching (13 tools)
 | Tool | Description |
 |------|-------------|
 | `set_activity_exercise_sets` | Replace the sets, reps and weights of a strength activity |
@@ -198,6 +205,33 @@ The server communicates over stdio using the [Model Context Protocol](https://mo
 | `get_training_load_balance` | 4-week load focus: low aerobic, high aerobic, anaerobic |
 | `get_running_economy` | Running Economy score (newer watches with a compatible strap) |
 | `get_stamina_curve` | Stamina curve for running or cycling (newer watches only) |
+| `get_heat_altitude_acclimation` | Heat and altitude acclimation |
+| `get_fastest_splits` | Best times per distance with their activities |
+| `get_personal_record_candidates` | Personal records waiting for confirmation |
+| `get_one_rep_max` | Estimated one-rep max (velocity-based strength watches only) |
+| `get_strength_benchmarks` | Exercises Garmin tracks one-rep max for |
+| `get_jetlag_status` | Jet lag status for a date |
+
+### Activity Edits & Gear (7 tools)
+| Tool | Description |
+|------|-------------|
+| `set_activity_description` | Set an activity's description |
+| `set_activity_type` | Change an activity's type |
+| `get_gear_details` | One gear item with thresholds and default activity types |
+| `create_gear` | Register shoes or a bike to track mileage |
+| `update_gear` | Edit gear fields and default activity types |
+| `set_gear_status` | Retire gear or make it active again |
+| `delete_gear` | Delete gear |
+
+### Courses (6 tools)
+| Tool | Description |
+|------|-------------|
+| `get_courses` | Saved courses |
+| `get_course` | One course with its geo points |
+| `convert_activity_to_course` | Build a course from an activity's track |
+| `create_course` | Save a course |
+| `import_course` | Import and save a course from GPX or TCX text |
+| `delete_course` | Delete a course |
 
 ## Authentication
 

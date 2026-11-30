@@ -12,3 +12,4 @@ export { registerWellnessTools } from './wellness.tools';
 export { registerChallengeTools } from './challenges.tools';
 export { registerWriteTools } from './write.tools';
 export { registerWorkoutTools } from './workouts.tools';
+export { registerCourseTools } from './courses.tools';

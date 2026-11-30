@@ -8,6 +8,8 @@ import {
   updateHeartRateZonesSchema,
   getRunningToleranceSchema,
   getStaminaCurveSchema,
+  getFastestSplitsSchema,
+  getOneRepMaxSchema,
 } from '../dtos';
 
 export function registerPerformanceTools(server: McpServer, client: GarminClient): void {
@@ -256,6 +258,94 @@ export function registerPerformanceTools(server: McpServer, client: GarminClient
       const data = await client.getStaminaCurve(date, sportType);
       return {
         content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_heat_altitude_acclimation',
+    {
+      description:
+        'Get heat and altitude acclimation percentages and trends as of a date',
+      inputSchema: dateParamSchema.shape,
+    },
+    async ({ date }) => {
+      const data = await client.getHeatAltitudeAcclimation(date);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_fastest_splits',
+    {
+      description:
+        'Get the fastest splits (best times for 1 km, 1 mile, 5 km, 10 km, half, marathon...) with their activity ids in a date range',
+      inputSchema: getFastestSplitsSchema.shape,
+    },
+    async ({ startDate, endDate, activityType, numberOfBests }) => {
+      const data = await client.getFastestSplits(startDate, endDate, activityType, numberOfBests);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_personal_record_candidates',
+    {
+      description:
+        'Get personal record candidates waiting for confirmation',
+    },
+    async () => {
+      const data = await client.getPersonalRecordCandidates();
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_one_rep_max',
+    {
+      description:
+        'Get estimated one-rep-max values for strength exercises. Only watches with velocity-based strength training compute it; empty otherwise',
+      inputSchema: getOneRepMaxSchema.shape,
+    },
+    async ({ date, exerciseType }) => {
+      const data = await client.getOneRepMax(date, exerciseType);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_strength_benchmarks',
+    {
+      description:
+        'List the strength benchmark exercises Garmin tracks one-rep-max for',
+    },
+    async () => {
+      const data = await client.getStrengthBenchmarks();
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_jetlag_status',
+    {
+      description:
+        'Get the jet lag status for a date (empty when there is no trip)',
+      inputSchema: dateParamSchema.shape,
+    },
+    async ({ date }) => {
+      const data = await client.getJetlagStatus(date);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data || 'No jet lag data', null, 2) }],
       };
     },
   );

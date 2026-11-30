@@ -104,7 +104,7 @@ export class GarminAuth {
       ...options?.headers,
     };
 
-    if (options?.body && !reqHeaders['Content-Type']) {
+    if (options?.body && !(options.body instanceof FormData) && !reqHeaders['Content-Type']) {
       reqHeaders['Content-Type'] = 'application/json';
     }
 

@@ -36,12 +36,19 @@ describe('workout tools', () => {
   it('registers all workout tools', () => {
     const { handlers } = setup();
     expect([...handlers.keys()].sort()).toEqual([
+      'create_calendar_event',
       'create_workout',
+      'delete_calendar_event',
       'delete_workout',
+      'get_calendar_events',
       'get_calendar_month',
+      'get_primary_event',
+      'push_workout_to_device',
       'reschedule_workout',
       'schedule_workout',
+      'send_scheduled_workouts_to_devices',
       'unschedule_workout',
+      'update_calendar_event',
       'update_workout',
     ]);
   });

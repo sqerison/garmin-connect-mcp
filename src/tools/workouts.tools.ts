@@ -8,6 +8,11 @@ import {
   unscheduleWorkoutSchema,
   getCalendarMonthSchema,
   rescheduleWorkoutSchema,
+  pushWorkoutToDeviceSchema,
+  createCalendarEventSchema,
+  updateCalendarEventSchema,
+  deleteCalendarEventSchema,
+  dateRangeParamSchema,
 } from '../dtos';
 
 export function registerWorkoutTools(server: McpServer, client: GarminClient): void {
@@ -111,6 +116,109 @@ export function registerWorkoutTools(server: McpServer, client: GarminClient): v
       const data = await client.rescheduleWorkout(scheduleId, date);
       return {
         content: [{ type: 'text' as const, text: JSON.stringify(data || 'Workout rescheduled', null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'push_workout_to_device',
+    {
+      description:
+        'Send a workout straight to the watch; it downloads on the next phone or Wi-Fi sync. Defaults to the primary training device',
+      inputSchema: pushWorkoutToDeviceSchema.shape,
+    },
+    async ({ workoutId, deviceId }) => {
+      const data = await client.pushWorkoutToDevice(workoutId, deviceId);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'send_scheduled_workouts_to_devices',
+    {
+      description:
+        "Ask Garmin to send all scheduled workouts to the user's devices now",
+    },
+    async () => {
+      const data = await client.sendScheduledWorkoutsToDevices();
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data || 'Scheduled workouts sent', null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_calendar_events',
+    {
+      description:
+        'Get race and goal events (e.g. a marathon) between two dates',
+      inputSchema: dateRangeParamSchema.shape,
+    },
+    async ({ startDate, endDate }) => {
+      const data = await client.getCalendarEvents(startDate, endDate);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'get_primary_event',
+    {
+      description:
+        'Get the primary (focus) race event that drives race widgets and training suggestions, or null when there is none',
+    },
+    async () => {
+      const data = await client.getPrimaryEvent();
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'create_calendar_event',
+    {
+      description:
+        'Create a race or goal event on the Garmin calendar; set eventCustomization.isPrimaryEvent to make it the primary race',
+      inputSchema: createCalendarEventSchema.shape,
+    },
+    async ({ event }) => {
+      const data = await client.createCalendarEvent(event);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'update_calendar_event',
+    {
+      description:
+        'Replace a race or goal event with an edited full object (read it with get_calendar_events first)',
+      inputSchema: updateCalendarEventSchema.shape,
+    },
+    async ({ eventId, event }) => {
+      const data = await client.updateCalendarEvent(eventId, event);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data || 'Event updated', null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    'delete_calendar_event',
+    {
+      description:
+        'Delete a race or goal event from the Garmin calendar',
+      inputSchema: deleteCalendarEventSchema.shape,
+    },
+    async ({ eventId }) => {
+      const data = await client.deleteCalendarEvent(eventId);
+      return {
+        content: [{ type: 'text' as const, text: JSON.stringify(data || 'Event deleted', null, 2) }],
       };
     },
   );

@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { GarminAuth, type RequestOptions } from './garmin-auth';
 import {
   USER_SUMMARY_ENDPOINT,
@@ -72,6 +73,16 @@ import {
   TRAINING_LOAD_BALANCE_ENDPOINT,
   RUNNING_ECONOMY_ENDPOINT,
   STAMINA_CURVE_ENDPOINT,
+  HEAT_ALTITUDE_ACCLIMATION_ENDPOINT,
+  DEVICE_MESSAGE_ENDPOINT,
+  CALENDAR_SERVICE_ENDPOINT,
+  FASTEST_SPLITS_ENDPOINT,
+  PERSONAL_RECORD_CANDIDATES_ENDPOINT,
+  ONE_REP_MAX_ENDPOINT,
+  STRENGTH_BENCHMARKS_ENDPOINT,
+  JETLAG_STATUS_ENDPOINT,
+  GEAR_V2_ENDPOINT,
+  COURSE_ENDPOINT,
   MENSTRUAL_CALENDAR_ENDPOINT,
   MENSTRUAL_DAYVIEW_ENDPOINT,
   PREGNANCY_SNAPSHOT_ENDPOINT,
@@ -850,5 +861,199 @@ export class GarminClient {
   async getStaminaCurve(date?: string, sportType = 'running'): Promise<unknown> {
     const params = new URLSearchParams({ calendarDate: date ?? todayString(), sportType });
     return this.request(`${STAMINA_CURVE_ENDPOINT}?${params}`);
+  }
+
+  async pushWorkoutToDevice(workoutId: number, deviceId?: number): Promise<unknown> {
+    const resolvedDeviceId =
+      deviceId ??
+      (await this.request<{ PrimaryTrainingDevice: { deviceId: number } }>(PRIMARY_TRAINING_DEVICE_ENDPOINT))
+        .PrimaryTrainingDevice.deviceId;
+    const workout = await this.request<{ workoutName: string }>(`${WORKOUT_ENDPOINT}/${workoutId}`);
+    return this.request(DEVICE_MESSAGE_ENDPOINT, {
+      method: 'POST',
+      body: [
+        {
+          deviceId: resolvedDeviceId,
+          messageUrl: `workout-service/workout/FIT/${workoutId}`,
+          messageType: 'workouts',
+          groupName: null,
+          messageName: workout.workoutName,
+          priority: 1,
+          fileType: 'FIT',
+          metaDataId: workoutId,
+        },
+      ],
+    });
+  }
+
+  async sendScheduledWorkoutsToDevices(): Promise<unknown> {
+    return this.request(`${SCHEDULED_WORKOUT_ENDPOINT}/sendtodevices`, { method: 'PUT' });
+  }
+
+  async getCalendarEvents(startDate: string, endDate: string): Promise<unknown> {
+    return this.request(`${CALENDAR_SERVICE_ENDPOINT}/events?startDate=${startDate}&endDate=${endDate}`);
+  }
+
+  async getPrimaryEvent(): Promise<unknown> {
+    try {
+      return (await this.request(`${CALENDAR_SERVICE_ENDPOINT}/event/primary`)) || null;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+      throw error;
+    }
+  }
+
+  async createCalendarEvent(event: Record<string, unknown>): Promise<unknown> {
+    return this.request(`${CALENDAR_SERVICE_ENDPOINT}/event`, { method: 'POST', body: event });
+  }
+
+  async updateCalendarEvent(eventId: number, event: Record<string, unknown>): Promise<unknown> {
+    return this.request(`${CALENDAR_SERVICE_ENDPOINT}/event/${eventId}`, {
+      method: 'PUT',
+      body: { ...event, id: eventId },
+    });
+  }
+
+  async deleteCalendarEvent(eventId: number): Promise<unknown> {
+    return this.request(`${CALENDAR_SERVICE_ENDPOINT}/event/${eventId}`, { method: 'DELETE' });
+  }
+
+  async getHeatAltitudeAcclimation(date?: string): Promise<unknown> {
+    return this.request(`${HEAT_ALTITUDE_ACCLIMATION_ENDPOINT}/${date ?? todayString()}`);
+  }
+
+  async getFastestSplits(
+    startDate: string,
+    endDate: string,
+    activityType = 'running',
+    numberOfBests = 3,
+  ): Promise<unknown> {
+    const params = new URLSearchParams({
+      numberOfBests: String(numberOfBests),
+      startDate,
+      endDate,
+      activityType,
+    });
+    return this.request(`${FASTEST_SPLITS_ENDPOINT}?${params}`);
+  }
+
+  async getPersonalRecordCandidates(): Promise<unknown> {
+    return this.request(`${PERSONAL_RECORD_CANDIDATES_ENDPOINT}/${this.displayName}`);
+  }
+
+  async getOneRepMax(date?: string, exerciseType?: string): Promise<unknown> {
+    const resolvedDate = date ?? todayString();
+    const path = exerciseType ? `${exerciseType.toUpperCase()}/current` : 'current';
+    return this.request(`${ONE_REP_MAX_ENDPOINT}/${path}/${resolvedDate}`);
+  }
+
+  async getStrengthBenchmarks(): Promise<unknown> {
+    return this.request(STRENGTH_BENCHMARKS_ENDPOINT);
+  }
+
+  async getJetlagStatus(date?: string): Promise<unknown> {
+    return this.request(`${JETLAG_STATUS_ENDPOINT}/${date ?? todayString()}`);
+  }
+
+  async setActivityDescription(activityId: number, description: string): Promise<unknown> {
+    return this.request(`${ACTIVITY_ENDPOINT}/${activityId}`, {
+      method: 'PUT',
+      body: { activityId, description },
+    });
+  }
+
+  async setActivityType(
+    activityId: number,
+    activityType: { typeId: number; typeKey: string; parentTypeId: number },
+  ): Promise<unknown> {
+    return this.request(`${ACTIVITY_ENDPOINT}/${activityId}`, {
+      method: 'PUT',
+      body: { activityId, activityTypeDTO: activityType },
+    });
+  }
+
+  async getGearDetails(gearUuid: string): Promise<unknown> {
+    return this.request(`${GEAR_V2_ENDPOINT}/${gearUuid}`);
+  }
+
+  async createGear(gear: Record<string, unknown>): Promise<unknown> {
+    return this.request(GEAR_V2_ENDPOINT, {
+      method: 'POST',
+      body: {
+        uuid: null,
+        maxUsageDate: null,
+        maxUsageDistanceMeters: 0,
+        maxUsageDurationSeconds: 0,
+        usageType: 'DISTANCE',
+        notes: null,
+        associatedActivityTypes: [],
+        ...gear,
+      },
+    });
+  }
+
+  async updateGear(gearUuid: string, changes: Record<string, unknown>): Promise<unknown> {
+    const current = await this.request<Record<string, unknown>>(`${GEAR_V2_ENDPOINT}/${gearUuid}`);
+    await this.request(`${GEAR_V2_ENDPOINT}/${gearUuid}`, {
+      method: 'PUT',
+      body: { ...current, ...changes },
+    });
+    return this.request(`${GEAR_V2_ENDPOINT}/${gearUuid}`);
+  }
+
+  async setGearStatus(gearUuid: string, status: string): Promise<unknown> {
+    return this.request(`${GEAR_V2_ENDPOINT}/${gearUuid}/status/${status}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  async deleteGear(gearUuid: string): Promise<unknown> {
+    return this.request(`${GEAR_V2_ENDPOINT}/${gearUuid}`, { method: 'DELETE' });
+  }
+
+  async getCourses(): Promise<unknown> {
+    return this.request(`${COURSE_ENDPOINT}/owner/${this.displayName}`);
+  }
+
+  async getCourse(courseId: number): Promise<unknown> {
+    return this.request(`${COURSE_ENDPOINT}/${courseId}`);
+  }
+
+  async convertActivityToCourse(activityId: number): Promise<unknown> {
+    return this.request(`${COURSE_ENDPOINT}/convert/activity/${activityId}`);
+  }
+
+  async createCourse(course: Record<string, unknown>): Promise<unknown> {
+    return this.request(COURSE_ENDPOINT, { method: 'POST', body: course });
+  }
+
+  async deleteCourse(courseId: number): Promise<unknown> {
+    return this.request(`${COURSE_ENDPOINT}/${courseId}`, { method: 'DELETE' });
+  }
+
+  async importCourse(
+    fileName: string,
+    content: string,
+    courseName?: string,
+    activityTypePk = 1,
+  ): Promise<unknown> {
+    const form = new FormData();
+    form.append('file', new Blob([content]), fileName);
+    const parsed = await this.request<Record<string, unknown>>(`${COURSE_ENDPOINT}/import`, {
+      method: 'POST',
+      body: form,
+    });
+    return this.request(COURSE_ENDPOINT, {
+      method: 'POST',
+      body: {
+        ...parsed,
+        courseName: courseName ?? parsed.courseName,
+        activityTypePk,
+        rulePK: 2,
+        sourceTypeId: parsed.sourceTypeId ?? 3,
+        startPoint: parsed.startPoint ?? (parsed.geoPoints as unknown[] | undefined)?.[0] ?? null,
+      },
+    });
   }
 }

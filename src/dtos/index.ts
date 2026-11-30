@@ -5,3 +5,4 @@ export * from './performance.dto';
 export * from './wellness.dto';
 export * from './write.dto';
 export * from './workouts.dto';
+export * from './courses.dto';

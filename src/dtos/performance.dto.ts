@@ -112,3 +112,30 @@ export const getStaminaCurveSchema = z.object({
   date: dateString.optional().describe('Date in YYYY-MM-DD format. Defaults to today if not provided'),
   sportType: z.enum(['running', 'cycling']).optional().describe('running or cycling (default running)'),
 });
+
+export type GetFastestSplitsDto = {
+  startDate: string;
+  endDate: string;
+  activityType?: string;
+  numberOfBests?: number;
+};
+
+export const getFastestSplitsSchema = z.object({
+  startDate: dateString.describe('Start date in YYYY-MM-DD format'),
+  endDate: dateString.describe('End date in YYYY-MM-DD format'),
+  activityType: z.string().optional().describe('Activity type key, default running'),
+  numberOfBests: z.number().int().min(1).max(10).optional().describe('Best efforts per distance, default 3'),
+});
+
+export type GetOneRepMaxDto = {
+  date?: string;
+  exerciseType?: string;
+};
+
+export const getOneRepMaxSchema = z.object({
+  date: dateString.optional().describe('Date in YYYY-MM-DD format. Defaults to today if not provided'),
+  exerciseType: z
+    .string()
+    .optional()
+    .describe('Benchmark exercise key, e.g. BARBELL_BENCH_PRESS (see get_strength_benchmarks). Omit for all'),
+});

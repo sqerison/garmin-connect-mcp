@@ -108,3 +108,94 @@ export const setActivityExerciseSetsSchema = z.object({
         'Garmin exercise catalog; an unknown name returns 400, name null is accepted under a valid category',
     ),
 });
+
+export type SetActivityDescriptionDto = {
+  activityId: number;
+  description: string;
+};
+
+export const setActivityDescriptionSchema = z.object({
+  activityId: z.number().positive().describe('The Garmin activity ID'),
+  description: z.string().describe('Description text; an empty string clears it'),
+});
+
+export type SetActivityTypeDto = {
+  activityId: number;
+  typeId: number;
+  typeKey: string;
+  parentTypeId: number;
+};
+
+export const setActivityTypeSchema = z.object({
+  activityId: z.number().positive().describe('The Garmin activity ID'),
+  typeId: z.number().int().positive().describe('Activity type ID from get_activity_types'),
+  typeKey: z.string().describe('Activity type key from get_activity_types, e.g. walking'),
+  parentTypeId: z.number().int().positive().describe('Parent type ID from get_activity_types'),
+});
+
+export type GearUuidDto = {
+  gearUuid: string;
+};
+
+export const gearUuidSchema = z.object({
+  gearUuid: z.string().uuid().describe('The dashed UUID of the gear item'),
+});
+
+const gearActivityTypes = z
+  .array(z.string())
+  .optional()
+  .describe('Lowercase activity type keys this gear is the default for, e.g. ["running"]. Replaces the list');
+
+export type CreateGearDto = {
+  gearType: string;
+  brand: string;
+  model: string;
+  name: string;
+  firstUseDate: string;
+  maxUsageDistanceKm?: number;
+  notes?: string;
+  activityTypeKeys?: string[];
+};
+
+export const createGearSchema = z.object({
+  gearType: z.string().describe('Gear type, e.g. SHOES or BIKE'),
+  brand: z.string().min(1).describe('Brand, e.g. Under Armour'),
+  model: z.string().min(1).describe('Model, e.g. Phantom 4'),
+  name: z.string().min(1).describe('Nickname shown in Garmin Connect'),
+  firstUseDate: dateString.describe('First use date in YYYY-MM-DD format'),
+  maxUsageDistanceKm: z.number().positive().optional().describe('Retirement threshold in km, e.g. 700'),
+  notes: z.string().optional().describe('Free-text notes'),
+  activityTypeKeys: gearActivityTypes,
+});
+
+export type UpdateGearDto = {
+  gearUuid: string;
+  name?: string;
+  brand?: string;
+  model?: string;
+  firstUseDate?: string;
+  maxUsageDistanceKm?: number;
+  notes?: string;
+  activityTypeKeys?: string[];
+};
+
+export const updateGearSchema = z.object({
+  gearUuid: z.string().uuid().describe('The dashed UUID of the gear item'),
+  name: z.string().min(1).optional().describe('New nickname'),
+  brand: z.string().min(1).optional().describe('New brand'),
+  model: z.string().min(1).optional().describe('New model'),
+  firstUseDate: dateString.optional().describe('First use date in YYYY-MM-DD format'),
+  maxUsageDistanceKm: z.number().min(0).optional().describe('Retirement threshold in km; 0 removes it'),
+  notes: z.string().optional().describe('Notes; an empty string clears them'),
+  activityTypeKeys: gearActivityTypes,
+});
+
+export type SetGearStatusDto = {
+  gearUuid: string;
+  status: string;
+};
+
+export const setGearStatusSchema = z.object({
+  gearUuid: z.string().uuid().describe('The dashed UUID of the gear item'),
+  status: z.enum(['ACTIVE', 'RETIRED']).describe('ACTIVE or RETIRED'),
+});

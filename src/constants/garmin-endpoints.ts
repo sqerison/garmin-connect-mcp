@@ -86,6 +86,16 @@ export const RUNNING_TOLERANCE_ENDPOINT = '/metrics-service/metrics/runningtoler
 export const TRAINING_LOAD_BALANCE_ENDPOINT = '/metrics-service/metrics/trainingloadbalance/latest';
 export const RUNNING_ECONOMY_ENDPOINT = '/metrics-service/metrics/runningeconomy';
 export const STAMINA_CURVE_ENDPOINT = '/metrics-service/metrics/stamina-curve/latest';
+export const HEAT_ALTITUDE_ACCLIMATION_ENDPOINT = '/metrics-service/metrics/heataltitudeacclimation/latest';
+export const DEVICE_MESSAGE_ENDPOINT = '/device-service/devicemessage/messages';
+export const CALENDAR_SERVICE_ENDPOINT = '/calendar-service';
+export const FASTEST_SPLITS_ENDPOINT = '/activitylist-service/activities/fastest-splits';
+export const PERSONAL_RECORD_CANDIDATES_ENDPOINT = '/personalrecord-service/personalrecordcandidate';
+export const ONE_REP_MAX_ENDPOINT = '/fitnessstats-service/vbt-stats/one-rep-max';
+export const STRENGTH_BENCHMARKS_ENDPOINT = '/workout-service/benchmarks';
+export const JETLAG_STATUS_ENDPOINT = '/jetlag-service/jetlag/status/daily';
+export const GEAR_V2_ENDPOINT = '/gear-service/gear/v2';
+export const COURSE_ENDPOINT = '/course-service/course';
 
 export const MENSTRUAL_CALENDAR_ENDPOINT = '/periodichealth-service/menstrualcycle/calendar';
 export const MENSTRUAL_DAYVIEW_ENDPOINT = '/periodichealth-service/menstrualcycle/dayview';
